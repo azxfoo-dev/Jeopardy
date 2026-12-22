@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Trivia</title>
+<style>
+:root{--bg:#090d1f;--panel:#141a35;--tile:#1f2f7a;--accent:#ffcf4a;--text:#f2f4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px 16px}
+h1{margin:0;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;font-size:1.4rem}
+h2,h3{margin:0 0 10px}
+main{padding:0 16px 40px;max-width:1200px;margin:auto}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--panel);border:1px solid #ffffff38;border-radius:8px;padding:8px 12px}
+button{cursor:pointer}
+button.primary{background:var(--accent);color:#111;border-color:transparent;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.scroll{overflow-x:auto}
+#board{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(120px,1fr)}
+.col{display:grid;gap:6px;grid-template-rows:64px}
+.cat{background:var(--panel);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border-radius:8px;padding:4px;font-size:.9rem}
+.tile{background:var(--tile);color:var(--accent);font-weight:800;font-size:1.6rem;min-height:64px}
+.tile.used{background:transparent;color:#ffffff30}
+#scores{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.score{background:var(--panel);border-radius:10px;padding:8px 14px;text-align:center;min-width:120px}
+.score b{display:block;font-size:1.7rem;color:var(--accent)}
+.score input{border:0;background:transparent;text-align:center;width:120px;padding:2px}
+dialog{background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:14px;width:min(760px,94vw);max-height:90vh;padding:20px}
+dialog::backdrop{background:#000c}
+#qText{font-size:1.6rem;text-align:center;margin:20px 0}
+#aText{font-size:1.4rem;text-align:center;color:var(--accent);margin:12px 0}
+textarea{width:100%;min-height:80px}
+.clue{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;margin-bottom:6px}
+.clue input{width:100%;min-width:0}
+@media(max-width:600px){.clue{grid-template-columns:1fr}}
+.note{opacity:.75;font-size:.9rem}
+#preview{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;max-height:240px;overflow:auto;margin-bottom:10px}
+[hidden]{display:none!important}
+</style>
+<style id="customCss"></style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <div class="row" style="margin:0">
+    <button id="openEdit">Edit questions</button>
+    <button id="openAI">Gemini AI</button>
+  </div>
+</header>
+<main>
+  <div class="row">
+    <label for="packSel">Game</label><select id="packSel"></select>
+    <label for="playerSel">Players</label><select id="playerSel"></select>
+    <button id="newGame">New game</button>
+  </div>
+  <div class="scroll"><div id="board"></div></div>
+  <div id="scores"></div>
+  <p class="note">Correct answers add the tile's points; wrong answers subtract them. Click a player's name to rename it.</p>
+</main>
+
+<dialog id="qDlg" aria-labelledby="qHead">
+  <h3 id="qHead"></h3>
+  <div id="qText"></div>
+  <div id="aText" hidden></div>
+  <div class="row"><button class="primary" id="reveal">Reveal answer</button></div>
+  <div id="judges"></div>
+  <div class="row"><button id="finish">Close tile</button><button id="cancel">Back (keep tile)</button></div>
+</dialog>
+
+<dialog id="editDlg" aria-labelledby="eHead">
+  <h2 id="eHead">Edit questions</h2>
+  <div class="row">
+    <select id="ePack" aria-label="Game"></select>
+    <button id="addPack">+ New game</button>
+    <button id="delPack">Delete game</button>
+  </div>
+  <div class="row"><label for="packName">Game name</label><input id="packName"></div>
+  <div class="row">
+    <select id="eCat" aria-label="Category"></select>
+    <button id="addCat">+ New category</button>
+    <button id="delCat">Delete category</button>
+  </div>
+  <div id="catForm"></div>
+  <div class="row">
+    <button id="export">Download backup</button>
+    <label>Load backup <input type="file" id="import" accept=".json"></label>
+    <button id="reset">Restore defaults</button>
+  </div>
+  <div class="row"><button class="primary" data-close>Done</button></div>
+</dialog>
+
+<dialog id="aiDlg" aria-labelledby="aHead">
+  <h2 id="aHead">Gemini AI editor</h2>
+  <div class="row"><input type="password" id="key" placeholder="Paste Gemini API key" autocomplete="off" style="flex:1"><button id="test">Test</button></div>
+  <div class="row"><label for="model">Model</label><input id="model" value="gemini-3.8-flash" style="flex:1"></div>
+  <div class="row"><label><input type="checkbox" id="remember"> Remember key on this device</label></div>
+  <p class="note">Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent)">Google AI Studio</a>. It is sent only to Google. Don't tick "Remember" on a shared computer.</p>
+  <textarea id="prompt" aria-label="What should the AI change?" placeholder="e.g. Add a Marvel movies game with 5 categories. Or: make the theme red and black."></textarea>
+  <div class="row"><button class="primary" id="ask">Ask Gemini</button><button id="undo" disabled>Undo last AI change</button></div>
+  <div id="status" role="status" class="row"></div>
+  <div id="preview" hidden></div>
+  <div class="row"><button class="primary" id="apply" hidden>Apply changes</button><button data-close>Close</button></div>
+  <p class="note">AI can get facts wrong, so check new questions and answers before applying. Applying changes to questions restarts the current board.</p>
+</dialog>
+
+<script>
+"use strict";
+const VALUES=[100,200,400,600,800,1000];
+const cat=(name,pairs)=>({name,clues:pairs.map((p,i)=>({value:VALUES[i],q:p[0],a:p[1]}))});
+const DEFAULTS={title:"Galaxy Trivia",theme:{bg:"#090d1f",panel:"#141a35",tile:"#1f2f7a",accent:"#ffcf4a",text:"#f2f4ff"},css:"",packs:[
+{name:"Star Wars",categories:[
+cat("Prequels (I–III)",[
+["Which young slave from Tatooine grows up to become Darth Vader?","Anakin Skywalker"],
+["Which Sith with a double-bladed lightsaber kills Qui-Gon Jinn?","Darth Maul"],
+["Which bounty hunter was the template for the clone army?","Jango Fett"],
+["On which ocean planet was the clone army created?","Kamino"],
+["What is Count Dooku's Sith name?","Darth Tyranus"],
+["Which Jedi Master was said to have ordered the clone army?","Sifo-Dyas"]]),
+cat("Originals (IV–VI)",[
+["What is the name of Han Solo's ship?","The Millennium Falcon"],
+["Which planet does the Death Star destroy in A New Hope?","Alderaan"],
+["Which Jedi Master trains Luke on Dagobah?","Yoda"],
+["In what substance is Han Solo frozen?","Carbonite"],
+["What is the name of the Hutt crime lord who holds Han captive in Return of the Jedi?","Jabba the Hutt"],
+["What number does Luke give for the Death Star trash compactor?","3263827"]]),
+cat("Sequels (VII–IX)",[
+["Which round droid carries part of the map to Luke in The Force Awakens?","BB-8"],
+["What was Kylo Ren's name at birth?","Ben Solo"],
+["On which desert planet do we first meet Rey?","Jakku"],
+["On which planet is Luke living in exile?","Ahch-To"],
+["Who rams the First Order fleet at lightspeed in The Last Jedi?","Vice Admiral Holdo"],
+["What was Finn's stormtrooper designation?","FN-2187"]]),
+cat("Animated TV",[
+["In The Clone Wars, who is Ahsoka Tano's Jedi Master?","Anakin Skywalker"],
+["What is the name of Hera Syndulla's ship in Rebels?","The Ghost"],
+["What nickname does Anakin give Ahsoka?","Snips"],
+["What is Ezra Bridger's home planet?","Lothal"],
+["What is the official name of the Bad Batch squad?","Clone Force 99"],
+["What is the droid designation of Chopper in Rebels?","C1-10P"]]),
+cat("Live-Action TV",[
+["What is the real name of the child fans called 'Baby Yoda'?","Grogu"],
+["Which young princess does Obi-Wan rescue in Obi-Wan Kenobi?","Leia Organa"],
+["What is the Mandalorian's name?","Din Djarin"],
+["Who plays Ahsoka Tano in live action?","Rosario Dawson"],
+["What is the name of Cassian Andor's adoptive mother?","Maarva Andor"],
+["Who plays the twins Osha and Mae in The Acolyte?","Amandla Stenberg"]]),
+cat("General Star Wars",[
+["What is the signature weapon of a Jedi?","The lightsaber"],
+["Who created Star Wars?","George Lucas"],
+["Who composed the music for Episodes I–IX?","John Williams"],
+["In what year was the first Star Wars film released?","1977"],
+["Who wore the Darth Vader suit in the original trilogy (not the voice)?","David Prowse"],
+["Which visual effects company did Lucas found to make the first film?","Industrial Light & Magic"]])]},
+{name:"General Knowledge",categories:[
+cat("Science",[
+["What is H₂O commonly called?","Water"],
+["Which planet is called the Red Planet?","Mars"],
+["What is the chemical symbol for gold?","Au"],
+["Which organelle is known as the powerhouse of the cell?","The mitochondrion"],
+["What is the SI unit of electrical resistance?","The ohm"],
+["To four significant figures, what is Avogadro's constant?","6.022 × 10²³ per mole"]]),
+cat("Geography",[
+["What is the capital of France?","Paris"],
+["Which is the largest ocean?","The Pacific"],
+["What is the capital of Australia?","Canberra"],
+["What is the smallest country in the world by area?","Vatican City"],
+["What is the deepest lake in the world?","Lake Baikal"],
+["What is the capital of Burkina Faso?","Ouagadougou"]]),
+cat("History",[
+["Who was the first President of the United States?","George Washington"],
+["In what year did the Second World War end?","1945"],
+["In what year did the Berlin Wall fall?","1989"],
+["In what year did Singapore become an independent republic?","1965"],
+["In what year was Magna Carta sealed?","1215"],
+["In what year did Constantinople fall to the Ottomans?","1453"]])]}]};
+
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const str=(v,n=500)=>String(v??"").slice(0,n);
+
+// Validate anything from storage, a backup file or the AI
+function cleanCat(c){
+  if(!c||!Array.isArray(c.clues))throw Error("A category is missing its questions.");
+  return{name:str(c.name,60)||"Category",clues:c.clues.slice(0,10).map((x,i)=>({value:Math.abs(Math.round(+x.value))||VALUES[i]||100,q:str(x.q),a:str(x.a)})).sort((a,b)=>a.value-b.value)};
+}
+const cleanPack=p=>({name:str(p&&p.name,60)||"Game",categories:(Array.isArray(p&&p.categories)?p.categories:[]).slice(0,10).map(cleanCat)});
+function cleanData(d){
+  if(!d||!Array.isArray(d.packs)||!d.packs.length)throw Error("No games found.");
+  const theme={...DEFAULTS.theme};
+  for(const k in theme)if(/^#[0-9a-f]{3,8}$/i.test(d.theme?.[k]))theme[k]=d.theme[k];
+  const css=str(d.css,5000);
+  return{title:str(d.title,60)||"Trivia",theme,css:/@import|url\s*\(|\\/i.test(css)?"":css,packs:d.packs.map(cleanPack)};
+}
+
+let data;
+try{data=cleanData(JSON.parse(store.get("triviaData")))}catch{data=clone(DEFAULTS)}
+let pack=0,players=[],used=new Set(),current=null,pending=null,history=null;
+
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const save=()=>store.set("triviaData",JSON.stringify(data));
+const fillSelect=(sel,names,i)=>{sel.replaceChildren(...names.map((n,j)=>new Option(n,j)));sel.value=i};
+
+function render(){
+  pack=Math.min(pack,data.packs.length-1);
+  $("title").textContent=document.title=data.title;
+  for(const k in data.theme)document.documentElement.style.setProperty("--"+k,data.theme[k]);
+  $("customCss").textContent=data.css;
+  fillSelect($("packSel"),data.packs.map(p=>p.name),pack);
+  $("board").replaceChildren(...data.packs[pack].categories.map((c,ci)=>el("div",{className:"col"},
+    el("div",{className:"cat",textContent:c.name}),
+    ...c.clues.map((q,qi)=>{
+      const done=used.has(ci+"-"+qi);
+      return el("button",{className:"tile"+(done?" used":""),textContent:q.value,disabled:done,onclick:()=>openClue(ci,qi)});
+    }))));
+  renderScores();
+}
+function renderScores(){
+  $("scores").replaceChildren(...players.map((p,i)=>el("div",{className:"score"},
+    el("input",{value:p.name,ariaLabel:"Player "+(i+1)+" name",onchange:e=>p.name=e.target.value||p.name}),
+    el("b",{textContent:p.score}))));
+}
+function newGame(){
+  const n=+$("playerSel").value;
+  players=Array.from({length:n},(_,i)=>({name:players[i]?.name||"Player "+(i+1),score:0}));
+  used.clear();render();
+}
+
+function openClue(ci,qi){
+  const c=data.packs[pack].categories[ci],q=c.clues[qi];
+  current={key:ci+"-"+qi,value:q.value,marks:players.map(()=>0)};
+  $("qHead").textContent=c.name+" for "+q.value;
+  $("qText").textContent=q.q;$("aText").textContent=q.a;$("aText").hidden=true;
+  renderJudges();$("qDlg").showModal();
+}
+function mark(i,v){
+  // Clicking the same button again removes the mark
+  const next=current.marks[i]===v?0:v;
+  players[i].score+=(next-current.marks[i])*current.value;
+  current.marks[i]=next;renderJudges();renderScores();
+}
+function renderJudges(){
+  $("judges").replaceChildren(...players.map((p,i)=>{
+    const b=(v,label)=>el("button",{textContent:label,className:current.marks[i]===v?"primary":"",onclick:()=>mark(i,v)});
+    return el("div",{className:"row"},el("span",{textContent:p.name+" ("+p.score+")",style:"flex:1"}),b(1,"✓ +"+current.value),b(-1,"✗ −"+current.value));
+  }));
+}
+$("reveal").onclick=()=>$("aText").hidden=false;
+$("finish").onclick=()=>{used.add(current.key);$("qDlg").close();render()};
+// Leaving without closing the tile undoes its points
+$("qDlg").addEventListener("close",()=>{
+  if(current&&!used.has(current.key)){current.marks.forEach((m,i)=>players[i].score-=m*current.value);renderScores()}
+});
+$("cancel").onclick=()=>$("qDlg").close();
+
+/* Manual editor */
+let ePack=0,eCat=0;
+function renderEditor(){
+  ePack=Math.min(ePack,data.packs.length-1);
+  const p=data.packs[ePack];
+  eCat=Math.max(0,Math.min(eCat,p.categories.length-1));
+  fillSelect($("ePack"),data.packs.map(x=>x.name),ePack);
+  fillSelect($("eCat"),p.categories.map(x=>x.name),eCat);
+  $("packName").value=p.name;
+  $("delPack").disabled=data.packs.length<2;
+  const c=p.categories[eCat];
+  $("delCat").disabled=!c;
+  if(!c){$("catForm").replaceChildren(el("p",{textContent:"No categories yet."}));return}
+  const field=(obj,key,label)=>el("input",{value:obj[key],placeholder:label,ariaLabel:label,onchange:e=>{obj[key]=key==="value"?Math.abs(Math.round(+e.target.value))||100:e.target.value;save()}});
+  $("catForm").replaceChildren(
+    el("div",{className:"row"},el("span",{textContent:"Category name"}),field(c,"name","Category name")),
+    ...c.clues.map(q=>el("div",{className:"clue"},field(q,"value","Points"),field(q,"q","Question"),field(q,"a","Answer"))));
+}
+const changed=()=>{save();used.clear();renderEditor();render()};
+$("openEdit").onclick=()=>{ePack=pack;eCat=0;renderEditor();$("editDlg").showModal()};
+$("editDlg").addEventListener("close",()=>{save();used.clear();render()});
+$("ePack").onchange=e=>{ePack=+e.target.value;eCat=0;renderEditor()};
+$("eCat").onchange=e=>{eCat=+e.target.value;renderEditor()};
+$("packName").onchange=e=>{data.packs[ePack].name=e.target.value||"Game";save();renderEditor()};
+const blankCat=()=>cat("New category",VALUES.map(()=>["",""]));
+$("addPack").onclick=()=>{data.packs.push({name:"New game",categories:[blankCat()]});ePack=data.packs.length-1;eCat=0;changed()};
+$("delPack").onclick=e=>confirmClick(e.target,()=>{data.packs.splice(ePack,1);changed()});
+$("addCat").onclick=()=>{const c=data.packs[ePack].categories;if(c.length<10){c.push(blankCat());eCat=c.length-1;changed()}};
+$("delCat").onclick=e=>confirmClick(e.target,()=>{data.packs[ePack].categories.splice(eCat,1);changed()});
+$("reset").onclick=e=>confirmClick(e.target,()=>{data=clone(DEFAULTS);changed()});
+function confirmClick(btn,fn){
+  if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=btn.dataset.label;fn();return}
+  btn.dataset.sure=1;btn.dataset.label=btn.textContent;btn.textContent="Click again to confirm";
+  setTimeout(()=>{if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=btn.dataset.label}},3000);
+}
+$("export").onclick=()=>{
+  const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"})),download:"trivia-backup.json"});
+  a.click();URL.revokeObjectURL(a.href);
+};
+$("import").onchange=async e=>{
+  try{data=cleanData(JSON.parse(await e.target.files[0].text()));changed()}
+  catch(err){alert("Couldn't load that file: "+err.message)}
+  e.target.value="";
+};
+
+/* Gemini */
+const API="https://generativelanguage.googleapis.com/v1beta/";
+const SYSTEM=`You edit a Jeopardy-style trivia website. Reply with JSON only:
+{"summary":"short description","operations":[...]}
+Allowed operations:
+{"type":"add_game","game":{"name":"","categories":[{"name":"","clues":[{"value":100,"q":"","a":""}]}]}}
+{"type":"delete_game","game":"existing name"}
+{"type":"set_category","game":"existing name","category":{"name":"","clues":[...]}}  (adds, or replaces the category with the same name)
+{"type":"delete_category","game":"existing name","category":"existing name"}
+{"type":"set_title","title":""}
+{"type":"set_theme","theme":{"bg":"#000000","panel":"#000000","tile":"#000000","accent":"#000000","text":"#000000"}}
+{"type":"set_css","css":""}  (replaces the custom CSS; no url() or @import)
+Each new category has 6 clues worth 100,200,400,600,800,1000, getting harder. Only use facts you are sure are true, with one unambiguous answer. Keep text readable against its background.`;
+
+async function gemini(path,body){
+  const key=$("key").value.trim();
+  if(!key)throw Error("Paste your API key first.");
+  const res=await fetch(API+path,{method:body?"POST":"GET",headers:{"x-goog-api-key":key,"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+  const json=await res.json().catch(()=>({}));
+  if(!res.ok)throw Error(json.error?.message||"Request failed ("+res.status+")");
+  if($("remember").checked)store.set("geminiKey",key);
+  return json;
+}
+const modelPath=()=>"models/"+encodeURIComponent($("model").value.trim().replace(/^models\//,""));
+const status=t=>$("status").textContent=t;
+
+function applyOps(source,ops){
+  const d=clone(source);
+  const find=n=>{const p=d.packs.find(p=>p.name===n);if(!p)throw Error('No game called "'+n+'".');return p};
+  for(const o of ops){
+    if(o.type==="add_game")d.packs.push(cleanPack(o.game));
+    else if(o.type==="delete_game"){find(o.game);d.packs=d.packs.filter(p=>p.name!==o.game)}
+    else if(o.type==="set_category"){const p=find(o.game),c=cleanCat(o.category),i=p.categories.findIndex(x=>x.name===c.name);i<0?p.categories.push(c):p.categories[i]=c}
+    else if(o.type==="delete_category"){const p=find(o.game);p.categories=p.categories.filter(c=>c.name!==o.category)}
+    else if(o.type==="set_title")d.title=o.title;
+    else if(o.type==="set_theme")d.theme={...d.theme,...o.theme};
+    else if(o.type==="set_css")d.css=o.css;
+    else throw Error("Unknown operation: "+o.type);
+  }
+  return cleanData(d);
+}
+function describe(o){
+  const clues=c=>"  "+c.name+"\n"+(c.clues||[]).map(x=>"    "+x.value+": "+x.q+" → "+x.a).join("\n");
+  if(o.type==="add_game")return "New game: "+o.game?.name+"\n"+(o.game?.categories||[]).map(clues).join("\n");
+  if(o.type==="set_category")return "Category in "+o.game+":\n"+clues(o.category||{});
+  return JSON.stringify(o);
+}
+$("openAI").onclick=()=>$("aiDlg").showModal();
+$("key").value=store.get("geminiKey")||"";
+$("remember").checked=!!$("key").value;
+$("remember").onchange=e=>{if(!e.target.checked)store.del("geminiKey")};
+$("test").onclick=async()=>{
+  status("Testing…");
+  try{await gemini(modelPath());status("Connected. Model is available.")}catch(e){status(e.message)}
+};
+$("ask").onclick=async()=>{
+  const want=$("prompt").value.trim();
+  if(!want)return status("Type what you want changed.");
+  pending=null;$("apply").hidden=$("preview").hidden=true;
+  $("ask").disabled=true;status("Gemini is working…");
+  try{
+    const r=await gemini(modelPath()+":generateContent",{
+      systemInstruction:{parts:[{text:SYSTEM}]},
+      contents:[{role:"user",parts:[{text:"Current website data:\n"+JSON.stringify(data)+"\n\nRequest: "+want}]}],
+      generationConfig:{responseMimeType:"application/json"}});
+    const text=(r.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("");
+    const out=JSON.parse(text);
+    if(!Array.isArray(out.operations)||!out.operations.length)throw Error(out.summary||"Gemini suggested no changes.");
+    pending={data:applyOps(data,out.operations),base:JSON.stringify(data)};
+    $("preview").textContent=(out.summary||"Proposed changes")+"\n\n"+out.operations.map(describe).join("\n\n");
+    $("preview").hidden=$("apply").hidden=false;status("Check the changes, then apply.");
+  }catch(e){status(e.message)}
+  $("ask").disabled=false;
+};
+$("apply").onclick=()=>{
+  if(!pending)return;
+  if(pending.base!==JSON.stringify(data))return status("Your questions changed since this suggestion. Ask again.");
+  history=clone(data);
+  const boardChanged=JSON.stringify(data.packs)!==JSON.stringify(pending.data.packs);
+  data=pending.data;pending=null;
+  if(boardChanged)used.clear();
+  save();render();
+  $("apply").hidden=true;$("undo").disabled=false;status("Applied.");
+};
+$("undo").onclick=()=>{data=history;history=null;used.clear();save();render();$("undo").disabled=true;status("Undone.")};
+
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+fillSelect($("playerSel"),[],0);
+$("playerSel").replaceChildren(...[1,2,3,4,5,6].map(n=>new Option(n,n)));
+$("playerSel").value=2;
+$("playerSel").onchange=$("newGame").onclick=newGame;
+$("packSel").onchange=e=>{pack=+e.target.value;newGame()};
+newGame();
+</script>
+</body>
+</html>
