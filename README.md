@@ -1,6 +1,6 @@
 # Jeopardy
 
-A Jeopardy-style trivia game in a single HTML file. It comes with a Star Wars board and a General Knowledge board, and you can add your own.
+A Jeopardy-style trivia game in a single HTML file. It comes with Star Wars, General Knowledge and Music (rock and pop, 1960s–2000s) boards, and you can add your own.
 
 ## Files
 

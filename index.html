@@ -175,7 +175,43 @@ cat("History",[
 ["In what year did the Berlin Wall fall?","1989"],
 ["In what year did Singapore become an independent republic?","1965"],
 ["In what year was Magna Carta sealed?","1215"],
-["In what year did Constantinople fall to the Ottomans?","1453"]])]}]};
+["In what year did Constantinople fall to the Ottomans?","1453"]])]},
+{name:"Music: Rock & Pop",categories:[
+cat("The 60s",[
+["Which Liverpool band was made up of John, Paul, George and Ringo?", "The Beatles"],
+["Which band is fronted by Mick Jagger?", "The Rolling Stones"],
+["In what year was the Woodstock festival held?", "1969"],
+["Which Motown group featuring Diana Ross had a hit with 'Baby Love'?", "The Supremes"],
+["Which band, led creatively by Brian Wilson, released Pet Sounds?", "The Beach Boys"],
+["Which was the last album the Beatles recorded, though not the last released?", "Abbey Road"]]),
+cat("The 70s",[
+["Which band did Freddie Mercury front?", "Queen"],
+["Which Swedish group won Eurovision 1974 with 'Waterloo'?", "ABBA"],
+["Which band released The Dark Side of the Moon?", "Pink Floyd"],
+["Which Fleetwood Mac album features 'Go Your Own Way'?", "Rumours"],
+["Which alter ego did David Bowie adopt for a famous 1972 album?", "Ziggy Stardust"],
+["Which guitarist joined the Eagles in 1975, replacing Bernie Leadon?", "Joe Walsh"]]),
+cat("The 80s",[
+["Who is known as the King of Pop?", "Michael Jackson"],
+["Which singer released 'Like a Virgin'?", "Madonna"],
+["Which Irish band released The Joshua Tree?", "U2"],
+["Which 1985 benefit concert was organised by Bob Geldof and Midge Ure?", "Live Aid"],
+["Which song's video was the first one played on MTV?", "'Video Killed the Radio Star' by The Buggles"],
+["Who played the guitar solo on Michael Jackson's 'Beat It'?", "Eddie Van Halen"]]),
+cat("The 90s",[
+["Which group's members were nicknamed Scary, Sporty, Baby, Ginger and Posh?", "Spice Girls"],
+["Which band did Kurt Cobain front?", "Nirvana"],
+["Which band featuring the Gallagher brothers released 'Wonderwall'?", "Oasis"],
+["Which Alanis Morissette album includes 'Ironic'?", "Jagged Little Pill"],
+["Which 1997 Radiohead album includes 'Paranoid Android'?", "OK Computer"],
+["What was the only studio album Jeff Buckley completed in his lifetime?", "Grace"]]),
+cat("The 2000s",[
+["Which singer had a 2007 hit with 'Umbrella'?", "Rihanna"],
+["Which band is fronted by Chris Martin?", "Coldplay"],
+["What was Beyoncé's 2003 debut solo album?", "Dangerously in Love"],
+["Which White Stripes song from 2003 is famous for its opening riff and is chanted at stadiums?", "Seven Nation Army"],
+["What was The Killers' debut album?", "Hot Fuss"],
+["What was Amy Winehouse's second and final studio album released in her lifetime?", "Back to Black"]])]}]};
 
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -198,6 +234,12 @@ function cleanData(d){
 
 let data;
 try{data=cleanData(JSON.parse(store.get("triviaData")))}catch{data=clone(DEFAULTS)}
+// Give saved games any built-in board added since (once, so deleting it sticks)
+if(!store.get("triviaMusicAdded")){
+  const music=DEFAULTS.packs.find(p=>p.name==="Music: Rock & Pop");
+  if(!data.packs.some(p=>p.name===music.name)){data.packs.push(clone(music));if(store.get("triviaData"))store.set("triviaData",JSON.stringify(data))}
+  store.set("triviaMusicAdded","1");
+}
 let pack=0,players=[],used=new Set(),current=null,pending=null,history=null;
 
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
