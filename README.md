@@ -1,6 +1,6 @@
 # Jeopardy
 
-A Jeopardy-style trivia game in a single HTML file. It comes with Star Wars, General Knowledge and Music (rock and pop, 1960s–2000s) boards, and you can add your own.
+A Jeopardy-style trivia game in a single HTML file. It comes with Star Wars, General Knowledge, Music (rock and pop, 1960s–2000s), Christmas and General Fun Facts boards, and you can add your own.
 
 ## Files
 
@@ -23,6 +23,15 @@ To put it online with GitHub Pages: **Settings → Pages → Build and deploymen
 4. **Close tile** keeps the scores. **Back (keep tile)** undoes that tile's scoring.
 
 **New game** resets the scores. Scores are not saved if you reload the page.
+
+## Refresh questions
+
+**↻ Refresh** under a category (or **Refresh all questions**) replaces its questions and reopens its tiles. Scores stay.
+
+- Without a Gemini key, it swaps between two built-in sets.
+- With a key entered under **Gemini AI**, Gemini writes new ones. Check them, as AI can be wrong.
+
+Refreshing replaces any questions you edited in that category, so download a backup first.
 
 ## Edit questions
 

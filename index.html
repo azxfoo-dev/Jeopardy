@@ -20,8 +20,9 @@ button:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .scroll{overflow-x:auto}
 #board{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(120px,1fr)}
-.col{display:grid;gap:6px;grid-template-rows:64px}
-.cat{background:var(--panel);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;border-radius:8px;padding:4px;font-size:.9rem}
+.col{display:grid;gap:6px;grid-template-rows:92px}
+.refresh{font-size:.75rem;font-weight:400;padding:2px 8px}
+.cat{background:var(--panel);display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;font-weight:700;border-radius:8px;padding:4px;font-size:.9rem}
 .tile{background:var(--tile);color:var(--accent);font-weight:800;font-size:1.6rem;min-height:64px}
 .tile.used{background:transparent;color:#ffffff30}
 #scores{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
@@ -55,6 +56,9 @@ textarea{width:100%;min-height:80px}
     <label for="packSel">Game</label><select id="packSel"></select>
     <label for="playerSel">Players</label><select id="playerSel"></select>
     <button id="newGame">New game</button>
+    <button id="refreshAll">↻ Refresh all questions</button>
+  </div>
+  <div id="refreshStatus" role="status" class="row note">
   </div>
   <div class="scroll"><div id="board"></div></div>
   <div id="scores"></div>
@@ -211,7 +215,42 @@ cat("The 2000s",[
 ["What was Beyoncé's 2003 debut solo album?", "Dangerously in Love"],
 ["Which White Stripes song from 2003 is famous for its opening riff and is chanted at stadiums?", "Seven Nation Army"],
 ["What was The Killers' debut album?", "Hot Fuss"],
-["What was Amy Winehouse's second and final studio album released in her lifetime?", "Back to Black"]])]}]};
+["What was Amy Winehouse's second and final studio album released in her lifetime?", "Back to Black"]])]},
+{name:"Christmas",categories:[
+cat("Christmas History",[["On what date is Christmas Day celebrated in most Western countries?", "25 December"], ["Which British queen, with Prince Albert, helped popularise the Christmas tree in Britain?", "Queen Victoria"], ["Who wrote A Christmas Carol, published in 1843?", "Charles Dickens"], ["Saint Nicholas was a bishop of which ancient city?", "Myra"], ["Who is credited with inventing the Christmas cracker in 1840s London?", "Tom Smith"], ["Who commissioned the first commercial Christmas card in 1843?", "Sir Henry Cole"]]),
+cat("Christmas Songs",[["Which reindeer is famous for his red nose?", "Rudolph"], ["Which singer is famous for 'All I Want for Christmas Is You'?", "Mariah Carey"], ["Which pop duo released 'Last Christmas'?", "Wham!"], ["In 'The Twelve Days of Christmas', what is given on the fifth day?", "Five gold rings"], ["Which singer's 1942 recording of 'White Christmas' became a huge hit?", "Bing Crosby"], ["In which country was 'Silent Night' first performed in 1818?", "Austria"]]),
+cat("Traditions Worldwide",[["Which plant do people traditionally kiss under at Christmas?", "Mistletoe"], ["What do children traditionally hang up for Santa to fill?", "Stockings"], ["In which country is eating KFC at Christmas a popular custom?", "Japan"], ["Which horned figure of Austrian folklore accompanies St. Nicholas and scares naughty children?", "Krampus"], ["What are Iceland's thirteen gift-bringing figures called?", "The Yule Lads"], ["In which Venezuelan city is there a custom of roller-skating to early Christmas Mass?", "Caracas"]]),
+cat("Christmas Food",[["Which spiced biscuit is often shaped like a little person?", "Gingerbread"], ["Which bird is a popular Christmas roast in the UK and US?", "Turkey"], ["Panettone comes from which Italian city?", "Milan"], ["Stollen is a Christmas bread from which country?", "Germany"], ["What is the French name for the Yule log cake?", "Bûche de Noël"], ["What is Puerto Rico's creamy coconut Christmas drink called?", "Coquito"]])]},
+{name:"General Fun Facts",categories:[
+cat("Animals",[["What is the largest animal alive today?", "The blue whale"], ["What is the tallest living animal?", "The giraffe"], ["How many hearts does an octopus have?", "Three"], ["What is a group of flamingos called?", "A flamboyance"], ["Which marsupial has fingerprints remarkably like human ones?", "The koala"], ["Which animal is famous for cube-shaped droppings?", "The wombat"]]),
+cat("Food Fun",[["What is the main ingredient of guacamole?", "Avocado"], ["Which country is sushi most associated with?", "Japan"], ["Which nut is used to make marzipan?", "Almond"], ["Botanically, which is a true berry: a banana or a strawberry?", "A banana"], ["Which spice comes from a type of crocus flower?", "Saffron"], ["Which Italian dessert's name means roughly 'pick me up'?", "Tiramisu"]]),
+cat("Everyday Stuff",[["How many colours are traditionally listed in a rainbow?", "Seven"], ["What colour do you get by mixing blue and yellow paint?", "Green"], ["How many cards are in a standard deck without jokers?", "52"], ["How many squares are on a chessboard's 8 by 8 grid?", "64"], ["What is the plastic tip of a shoelace called?", "An aglet"], ["What is the dot over a lowercase i called?", "A tittle"]]),
+cat("Around the World",[["Which country is famous for wild kangaroos?", "Australia"], ["In which city is the Eiffel Tower?", "Paris"], ["Which country gave the Statue of Liberty to the United States?", "France"], ["Which country has a national flag that is not a rectangle or square?", "Nepal"], ["Which country's national animal is the unicorn?", "Scotland"], ["In which island group is the famously short Westray to Papa Westray flight?", "Orkney"]])]}]};
+
+// Second set of questions for each built-in category, used by Refresh
+const RESERVE={
+"Star Wars|Prequels (I–III)":[["Which clumsy Gungan befriends Qui-Gon Jinn?", "Jar Jar Binks"], ["What is the name of Anakin's mother?", "Shmi Skywalker"], ["Padmé Amidala is queen of which planet in The Phantom Menace?", "Naboo"], ["On which lava planet do Obi-Wan and Anakin duel?", "Mustafar"], ["Which four-armed cyborg leads the droid army?", "General Grievous"], ["What is the name of Naboo's capital city?", "Theed"]],
+"Star Wars|Originals (IV–VI)":[["Who is Luke's twin sister?", "Leia"], ["Who is Han Solo's Wookiee co-pilot?", "Chewbacca"], ["On which ice planet does The Empire Strikes Back open?", "Hoth"], ["Who is the administrator of Cloud City?", "Lando Calrissian"], ["What is the name of the uncle who raises Luke?", "Owen Lars"], ["What is the name of the Ewok who befriends Leia?", "Wicket"]],
+"Star Wars|Sequels (VII–IX)":[["Which villain wields a crossguard lightsaber?", "Kylo Ren"], ["What is the surname of Resistance pilot Poe?", "Dameron"], ["Which Supreme Leader does Kylo Ren kill?", "Snoke"], ["Who has Luke's old lightsaber stored in her castle?", "Maz Kanata"], ["What is the casino city in The Last Jedi?", "Canto Bight"], ["On which hidden Sith planet is Palpatine found?", "Exegol"]],
+"Star Wars|Animated TV":[["Who was Anakin's own Jedi Master?", "Obi-Wan Kenobi"], ["What is the name of the young female clone in The Bad Batch?", "Omega"], ["Which clone captain serves closely under Anakin in The Clone Wars?", "Captain Rex"], ["Which Jedi mentors Ezra in Rebels?", "Kanan Jarrus"], ["Which blue-skinned Grand Admiral opposes the Rebels crew?", "Thrawn"], ["Who is the young pilot hero of Star Wars Resistance?", "Kazuda Xiono"]],
+"Star Wars|Live-Action TV":[["Which bounty hunter stars in his own 'Book of' series?", "Boba Fett"], ["Who plays Obi-Wan in the Obi-Wan Kenobi series?", "Ewan McGregor"], ["Who plays the title role in The Mandalorian?", "Pedro Pascal"], ["What is the prized metal of Mandalorian armour called?", "Beskar"], ["Which actor plays Jod Na Nawood in Skeleton Crew?", "Jude Law"], ["What is the name of the Imperial prison where Cassian is held in Andor?", "Narkina 5"]],
+"Star Wars|General Star Wars":[["What mystical energy do the Jedi draw on?", "The Force"], ["Who voiced Darth Vader in the original trilogy?", "James Earl Jones"], ["Who played Luke Skywalker?", "Mark Hamill"], ["Who performed inside R2-D2 in the original film?", "Kenny Baker"], ["Which sound designer created the lightsaber sound?", "Ben Burtt"], ["Who directed The Empire Strikes Back?", "Irvin Kershner"]],
+"General Knowledge|Science":[["Which star is closest to Earth?", "The Sun"], ["How many planets are in our Solar System?", "Eight"], ["Which gemstone is famous for being the hardest natural mineral?", "Diamond"], ["What is the chemical symbol for sodium?", "Na"], ["What does DNA stand for?", "Deoxyribonucleic acid"], ["What is the speed of light in a vacuum, to the nearest km per second?", "299,792 km/s"]],
+"General Knowledge|Geography":[["What is the capital of Japan?", "Tokyo"], ["What is the largest hot desert in the world?", "The Sahara"], ["What is the longest continental mountain range?", "The Andes"], ["What is the capital of Canada?", "Ottawa"], ["What is the world's largest island that is not a continent?", "Greenland"], ["What is the capital of Mongolia?", "Ulaanbaatar"]],
+"General Knowledge|History":[["What language did the ancient Romans speak?", "Latin"], ["Who was the first person to walk on the Moon?", "Neil Armstrong"], ["In what year did the Titanic sink?", "1912"], ["In what year did the French Revolution begin?", "1789"], ["Who was the first emperor of a unified China?", "Qin Shi Huang"], ["In what year was the last Western Roman emperor deposed?", "476"]],
+"Music: Rock & Pop|The 60s":[["Who is known as the King of Rock and Roll?", "Elvis Presley"], ["Which instrument made Jimi Hendrix famous?", "The guitar"], ["Which singer had a 1967 hit with 'Respect'?", "Aretha Franklin"], ["Which band was fronted by Jim Morrison?", "The Doors"], ["Which guitarist formed Led Zeppelin in 1968?", "Jimmy Page"], ["Which band was led by singer-songwriter Ray Davies?", "The Kinks"]],
+"Music: Rock & Pop|The 70s":[["Which instrument is Elton John famous for playing?", "The piano"], ["The Bee Gees feature heavily on the soundtrack of which 1977 film?", "Saturday Night Fever"], ["Who was the lead singer of The Police?", "Sting"], ["Which Eagles song is named after a Californian hotel?", "Hotel California"], ["Which band released London Calling in 1979?", "The Clash"], ["Who sang and played bass for Thin Lizzy?", "Phil Lynott"]],
+"Music: Rock & Pop|The 80s":[["Which artist released Purple Rain?", "Prince"], ["Who sang 'Girls Just Want to Have Fun'?", "Cyndi Lauper"], ["Which band released 'Livin' on a Prayer'?", "Bon Jovi"], ["Who duetted with Queen on 'Under Pressure'?", "David Bowie"], ["What was Guns N' Roses' debut album?", "Appetite for Destruction"], ["Who was the frontman of Talking Heads?", "David Byrne"]],
+"Music: Rock & Pop|The 90s":[["Which boy band had a hit with 'I Want It That Way'?", "Backstreet Boys"], ["Who sang 'My Heart Will Go On'?", "Celine Dion"], ["Billie Joe Armstrong fronts which band?", "Green Day"], ["Eddie Vedder fronts which band?", "Pearl Jam"], ["Which band was Oasis's great Britpop rival?", "Blur"], ["Which Icelandic singer released the album Post?", "Björk"]],
+"Music: Rock & Pop|The 2000s":[["Which singer released 'Poker Face'?", "Lady Gaga"], ["Which duo released 'Hey Ya!'?", "OutKast"], ["Whose debut album Let Go features 'Complicated'?", "Avril Lavigne"], ["What was Linkin Park's debut studio album?", "Hybrid Theory"], ["What was the Arctic Monkeys' debut album?", "Whatever People Say I Am, That's What I'm Not"], ["Which Canadian band released the album Funeral?", "Arcade Fire"]],
+"Christmas|Christmas History":[["Which jolly gift-giver is also known as Kris Kringle?", "Santa Claus"], ["In Christian tradition, in which town was Jesus born?", "Bethlehem"], ["By what popular title is the poem 'A Visit from St. Nicholas' often known?", "'Twas the Night Before Christmas"], ["In which century did England's Puritan-influenced Parliament ban Christmas celebrations?", "The 17th century"], ["Who created Rudolph the Red-Nosed Reindeer in 1939 for Montgomery Ward?", "Robert L. May"], ["On Christmas Day of which year was Charlemagne crowned emperor?", "800"]],
+"Christmas|Christmas Songs":[["Which snowman comes to life thanks to a magic hat?", "Frosty"], ["Which Canadian singer released the album 'Christmas' in 2011?", "Michael Bublé"], ["Who wrote the song 'White Christmas'?", "Irving Berlin"], ["Which 1984 charity single was recorded by Band Aid?", "Do They Know It's Christmas?"], ["Who wrote 'Jingle Bells'?", "James Lord Pierpont"], ["Who composed the music for 'Silent Night'?", "Franz Xaver Gruber"]],
+"Christmas|Traditions Worldwide":[["What is usually placed on top of a Christmas tree?", "A star or an angel"], ["What kind of calendar counts down the days of December?", "An Advent calendar"], ["Which country sends London a Christmas tree for Trafalgar Square each year?", "Norway"], ["Which Swedish city is famous for its giant straw Christmas goat?", "Gävle"], ["What is the Filipino star-shaped Christmas lantern called?", "A parol"], ["What is the name of the Catalan log that 'poops' presents?", "Tió de Nadal"]],
+"Christmas|Christmas Food":[["Which striped sweet is shaped like a shepherd's crook?", "A candy cane"], ["Which rich Christmas drink is made with eggs, milk and sugar?", "Eggnog"], ["Which spirit is traditionally poured over a Christmas pudding and set alight?", "Brandy"], ["Which small green vegetable famously divides opinion at British Christmas dinners?", "Brussels sprouts"], ["What is Scandinavian mulled wine called?", "Gløgg"], ["What is the purple Filipino rice treat associated with Christmas?", "Puto bumbong"]],
+"General Fun Facts|Animals":[["What is the fastest land animal?", "The cheetah"], ["What is the only mammal capable of true flight?", "The bat"], ["What is a baby kangaroo called?", "A joey"], ["What is a group of crows called?", "A murder"], ["What colour is a polar bear's skin?", "Black"], ["A 'smack' is a group of which animals?", "Jellyfish"]],
+"General Fun Facts|Food Fun":[["Which fruit is dried to make raisins?", "Grapes"], ["What is the main ingredient of hummus?", "Chickpeas"], ["Tofu is made from which bean?", "The soybean"], ["Gouda cheese comes from which country?", "The Netherlands"], ["Which scale measures the heat of chillies?", "The Scoville scale"], ["Vanilla comes from the seed pods of what kind of plant?", "An orchid"]],
+"General Fun Facts|Everyday Stuff":[["How many days are in a leap year?", "366"], ["How many sides does a hexagon have?", "Six"], ["How many dots are there in total on a standard six-sided die?", "21"], ["In classic US Monopoly, how much do you collect for passing Go?", "$200"], ["What is the fancy name for the # symbol?", "Octothorpe"], ["What is the word for the earthy smell after rain?", "Petrichor"]],
+"General Fun Facts|Around the World":[["In which country are the Pyramids of Giza?", "Egypt"], ["In which city is Big Ben?", "London"], ["The Merlion is an icon of which country?", "Singapore"], ["In which country is Machu Picchu?", "Peru"], ["Which country's flag features a cedar tree?", "Lebanon"], ["What is the capital of Bhutan?", "Thimphu"]]};
 
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -234,11 +273,11 @@ function cleanData(d){
 
 let data;
 try{data=cleanData(JSON.parse(store.get("triviaData")))}catch{data=clone(DEFAULTS)}
-// Give saved games any built-in board added since (once, so deleting it sticks)
-if(!store.get("triviaMusicAdded")){
-  const music=DEFAULTS.packs.find(p=>p.name==="Music: Rock & Pop");
-  if(!data.packs.some(p=>p.name===music.name)){data.packs.push(clone(music));if(store.get("triviaData"))store.set("triviaData",JSON.stringify(data))}
-  store.set("triviaMusicAdded","1");
+// Give saved games any built-in board added since (once each, so deleting one sticks)
+for(const [name,flag] of [["Music: Rock & Pop","triviaMusicAdded"],["Christmas","triviaChristmasAdded"],["General Fun Facts","triviaFunAdded"]]){
+  if(store.get(flag))continue;
+  if(!data.packs.some(p=>p.name===name)){data.packs.push(clone(DEFAULTS.packs.find(p=>p.name===name)));if(store.get("triviaData"))store.set("triviaData",JSON.stringify(data))}
+  store.set(flag,"1");
 }
 let pack=0,players=[],used=new Set(),current=null,pending=null,history=null;
 
@@ -253,13 +292,67 @@ function render(){
   $("customCss").textContent=data.css;
   fillSelect($("packSel"),data.packs.map(p=>p.name),pack);
   $("board").replaceChildren(...data.packs[pack].categories.map((c,ci)=>el("div",{className:"col"},
-    el("div",{className:"cat",textContent:c.name}),
+    el("div",{className:"cat"},el("span",{textContent:c.name}),
+      el("button",{className:"refresh",textContent:"↻ Refresh",ariaLabel:"Refresh "+c.name,disabled:busy,onclick:()=>refresh([ci])})),
     ...c.clues.map((q,qi)=>{
       const done=used.has(ci+"-"+qi);
       return el("button",{className:"tile"+(done?" used":""),textContent:q.value,disabled:done,onclick:()=>openClue(ci,qi)});
     }))));
   renderScores();
 }
+/* Refresh */
+let busy=false;
+async function refresh(indexes){
+  if(busy)return;
+  const p=data.packs[pack],cats=indexes.map(i=>p.categories[i]),say=t=>$("refreshStatus").textContent=t;
+  let fresh=[],note="";
+  busy=true;$("refreshAll").disabled=true;render();
+  if($("key").value.trim()){
+    say("Gemini is writing new questions…");
+    let seen={};try{seen=JSON.parse(store.get("triviaSeen"))||{}}catch{}
+    try{
+      const ask=cats.map(c=>({name:c.name,values:c.clues.map(x=>x.value),avoid:[...c.clues.map(x=>x.q),...(seen[p.name+"|"+c.name]||[])]}));
+      const r=await gemini(modelPath()+":generateContent",{
+        systemInstruction:{parts:[{text:'Write new trivia questions. Reply with JSON only: {"categories":[{"name":"","clues":[{"value":100,"q":"","a":""}]}]}. Keep the category names and point values given, with harder questions for higher values. Only use facts you are sure are true, with one unambiguous answer. Never repeat or reword a question in "avoid".'}]},
+        contents:[{role:"user",parts:[{text:JSON.stringify({game:p.name,categories:ask})}]}],
+        generationConfig:{responseMimeType:"application/json"}});
+      const out=JSON.parse((r.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join(""));
+      fresh=cats.map(c=>{
+        const n=cleanCat(out.categories.find(x=>x.name===c.name));
+        if(n.clues.length!==c.clues.length||n.clues.some(x=>!x.q||!x.a))throw Error("Gemini sent an incomplete set.");
+        const key=p.name+"|"+c.name;
+        seen[key]=[...(seen[key]||[]),...c.clues.map(x=>x.q)].slice(-60);
+        return n.clues;
+      });
+      store.set("triviaSeen",JSON.stringify(seen));
+      note="New questions from Gemini. AI can get facts wrong.";
+    }catch(e){fresh=[];note="Gemini failed ("+e.message+"). "}
+  }
+  if(!fresh.length){
+    // No key, or Gemini failed: swap between the two built-in sets
+    let missing=0;
+    fresh=cats.map(c=>{
+      const key=p.name+"|"+c.name,b=RESERVE[key];
+      if(!b){missing++;return null}
+      const original=DEFAULTS.packs.find(x=>x.name===p.name).categories.find(x=>x.name===c.name).clues;
+      const next=c.clues[0]?.q===b[0][0]?original:b.map((x,i)=>({value:VALUES[i],q:x[0],a:x[1]}));
+      return clone(next);
+    });
+    note+=missing?"Some categories have no built-in spares. Add a Gemini key to refresh them.":"Swapped to the other built-in set. Add a Gemini key for more.";
+  }
+  // The data may have been edited or replaced while waiting
+  if(data.packs.includes(p)){
+    cats.forEach((c,i)=>{
+      const ci=p.categories.indexOf(c);
+      if(ci<0||!fresh[i])return;
+      c.clues=fresh[i];
+      if(data.packs[pack]===p)[...used].forEach(k=>{if(k.startsWith(ci+"-"))used.delete(k)});
+    });
+    save();
+  }
+  busy=false;$("refreshAll").disabled=false;say(note);render();
+}
+$("refreshAll").onclick=()=>refresh(data.packs[pack].categories.map((_,i)=>i));
 function renderScores(){
   $("scores").replaceChildren(...players.map((p,i)=>el("div",{className:"score"},
     el("input",{value:p.name,ariaLabel:"Player "+(i+1)+" name",onchange:e=>p.name=e.target.value||p.name}),
