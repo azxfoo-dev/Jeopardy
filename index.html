@@ -40,6 +40,19 @@ textarea{width:100%;min-height:80px}
 .note{opacity:.75;font-size:.9rem}
 #preview{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;max-height:240px;overflow:auto;margin-bottom:10px}
 [hidden]{display:none!important}
+/* Game themes */
+body{min-height:100vh;background-attachment:fixed}
+body[data-look=space]{background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 130px 90px,#fff9,transparent),radial-gradient(1px 1px at 70px 160px,#fffc,transparent);background-size:190px 210px,270px 250px,230px 290px}
+body[data-look=study]{background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:32px 32px}
+body[data-look=music]{background-image:radial-gradient(circle at 10% 0,#ff2fa655,transparent 45%),radial-gradient(circle at 90% 100%,#22d3ee44,transparent 45%),repeating-radial-gradient(circle at 100% 0,transparent 0 22px,#ffffff0c 23px 24px)}
+body[data-look=fun]{background-image:radial-gradient(#ffd16655 5px,transparent 6px),radial-gradient(#06d6a055 4px,transparent 5px),radial-gradient(#ef476f55 4px,transparent 5px);background-size:120px 130px,170px 150px,210px 190px}
+body[data-look=christmas]{background-image:radial-gradient(circle at 50% 0,#a3162c88,transparent 60%),repeating-linear-gradient(45deg,#ffffff08 0 14px,transparent 14px 28px)}
+body[data-look=christmas]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.7;background-image:radial-gradient(3px 3px at 40px 50px,#fff,transparent),radial-gradient(2px 2px at 140px 120px,#fff,transparent),radial-gradient(2.5px 2.5px at 90px 210px,#fff,transparent);background-size:200px 260px;animation:snow 12s linear infinite}
+@keyframes snow{to{background-position:0 260px,0 260px,0 260px}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
+body[data-look=music] h1{text-shadow:0 0 12px var(--accent)}
+body[data-look=christmas] .tile:not(.used){border:2px dashed #ffffff66}
+body[data-look=fun] .tile{border-radius:22px}
 </style>
 <style id="customCss"></style>
 </head>
@@ -252,6 +265,15 @@ const RESERVE={
 "General Fun Facts|Everyday Stuff":[["How many days are in a leap year?", "366"], ["How many sides does a hexagon have?", "Six"], ["How many dots are there in total on a standard six-sided die?", "21"], ["In classic US Monopoly, how much do you collect for passing Go?", "$200"], ["What is the fancy name for the # symbol?", "Octothorpe"], ["What is the word for the earthy smell after rain?", "Petrichor"]],
 "General Fun Facts|Around the World":[["In which country are the Pyramids of Giza?", "Egypt"], ["In which city is Big Ben?", "London"], ["The Merlion is an icon of which country?", "Singapore"], ["In which country is Machu Picchu?", "Peru"], ["Which country's flag features a cedar tree?", "Lebanon"], ["What is the capital of Bhutan?", "Thimphu"]]};
 
+// Colours per game. "match" picks a theme for new games by their name
+const LOOKS=[
+  {id:"space",match:/star|space|galaxy/i,theme:DEFAULTS.theme},
+  {id:"christmas",match:/christmas|xmas|holiday/i,theme:{bg:"#08261b",panel:"#12402d",tile:"#9b1b30",accent:"#ffd778",text:"#fff8ee"}},
+  {id:"music",match:/music|rock|pop|song/i,theme:{bg:"#140824",panel:"#24113d",tile:"#4a1d75",accent:"#ff7ac6",text:"#fbf3ff"}},
+  {id:"fun",match:/fun/i,theme:{bg:"#102a43",panel:"#1b3f61",tile:"#0b6e75",accent:"#ffd166",text:"#f5fbff"}},
+  {id:"study",match:/knowledge|science|history|school|geography/i,theme:{bg:"#16302b",panel:"#21443d",tile:"#2f5d50",accent:"#f6e7a1",text:"#f7f5ea"}}
+];
+
 const $=id=>document.getElementById(id);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -288,7 +310,12 @@ const fillSelect=(sel,names,i)=>{sel.replaceChildren(...names.map((n,j)=>new Opt
 function render(){
   pack=Math.min(pack,data.packs.length-1);
   $("title").textContent=document.title=data.title;
-  for(const k in data.theme)document.documentElement.style.setProperty("--"+k,data.theme[k]);
+  const look=LOOKS.find(l=>l.match.test(data.packs[pack].name));
+  document.body.dataset.look=look?look.id:"";
+  // Colours you or Gemini chose override the game themes
+  const custom=Object.keys(DEFAULTS.theme).some(k=>data.theme[k]!==DEFAULTS.theme[k]);
+  const theme=custom||!look?data.theme:look.theme;
+  for(const k in theme)document.documentElement.style.setProperty("--"+k,theme[k]);
   $("customCss").textContent=data.css;
   fillSelect($("packSel"),data.packs.map(p=>p.name),pack);
   $("board").replaceChildren(...data.packs[pack].categories.map((c,ci)=>el("div",{className:"col"},

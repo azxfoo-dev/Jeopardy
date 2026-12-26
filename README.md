@@ -24,6 +24,10 @@ To put it online with GitHub Pages: **Settings → Pages → Build and deploymen
 
 **New game** resets the scores. Scores are not saved if you reload the page.
 
+## Themes
+
+Each game has its own colours and background. A new game gets one if its name matches (for example "Space" or "Rock"). Colours set through Gemini replace them in every game until you choose **Restore defaults**. To change a theme in code, search for `LOOKS`.
+
 ## Refresh questions
 
 **↻ Refresh** under a category (or **Refresh all questions**) replaces its questions and reopens its tiles. Scores stay.
