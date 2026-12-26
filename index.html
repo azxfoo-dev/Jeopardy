@@ -34,7 +34,7 @@ dialog::backdrop{background:#000c}
 #qText{font-size:1.6rem;text-align:center;margin:20px 0}
 #aText{font-size:1.4rem;text-align:center;color:var(--accent);margin:12px 0}
 textarea{width:100%;min-height:80px}
-.clue{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;margin-bottom:6px}
+.clue{display:grid;grid-template-columns:70px 1fr 1fr auto;gap:6px;margin-bottom:6px}
 .clue input{width:100%;min-width:0}
 @media(max-width:600px){.clue{grid-template-columns:1fr}}
 .note{opacity:.75;font-size:.9rem}
@@ -335,8 +335,9 @@ async function refresh(indexes){
       const key=p.name+"|"+c.name,b=RESERVE[key];
       if(!b){missing++;return null}
       const original=DEFAULTS.packs.find(x=>x.name===p.name).categories.find(x=>x.name===c.name).clues;
-      const next=c.clues[0]?.q===b[0][0]?original:b.map((x,i)=>({value:VALUES[i],q:x[0],a:x[1]}));
-      return clone(next);
+      const spare=b.map((x,i)=>({value:VALUES[i],q:x[0],a:x[1]}));
+      const next=c.clues.some(x=>spare.some(y=>y.q===x.q))?original:spare;
+      return c.clues.map((x,i)=>{const m=next.find(y=>y.value===x.value)||next[i%next.length];return{value:x.value,q:m.q,a:m.a}});
     });
     note+=missing?"Some categories have no built-in spares. Add a Gemini key to refresh them.":"Swapped to the other built-in set. Add a Gemini key for more.";
   }
@@ -407,7 +408,11 @@ function renderEditor(){
   const field=(obj,key,label)=>el("input",{value:obj[key],placeholder:label,ariaLabel:label,onchange:e=>{obj[key]=key==="value"?Math.abs(Math.round(+e.target.value))||100:e.target.value;save()}});
   $("catForm").replaceChildren(
     el("div",{className:"row"},el("span",{textContent:"Category name"}),field(c,"name","Category name")),
-    ...c.clues.map(q=>el("div",{className:"clue"},field(q,"value","Points"),field(q,"q","Question"),field(q,"a","Answer"))));
+    ...c.clues.map((q,i)=>el("div",{className:"clue"},field(q,"value","Points"),field(q,"q","Question"),field(q,"a","Answer"),
+      el("button",{textContent:"Remove",ariaLabel:"Remove question "+(i+1),disabled:c.clues.length<2,onclick:()=>{c.clues.splice(i,1);changed()}}))),
+    el("div",{className:"row"},
+      el("button",{textContent:"+ Add question",disabled:c.clues.length>=10,onclick:()=>{const top=Math.max(0,...c.clues.map(x=>x.value));c.clues.push({value:VALUES.find(v=>v>top)||top+200,q:"",a:""});changed()}}),
+      el("button",{textContent:"Make every category in this game 5 questions max",onclick:e=>confirmClick(e.target,()=>{data.packs[ePack].categories.forEach(x=>x.clues.splice(5));changed()})})));
 }
 const changed=()=>{save();used.clear();renderEditor();render()};
 $("openEdit").onclick=()=>{ePack=pack;eCat=0;renderEditor();$("editDlg").showModal()};
@@ -448,7 +453,7 @@ Allowed operations:
 {"type":"set_title","title":""}
 {"type":"set_theme","theme":{"bg":"#000000","panel":"#000000","tile":"#000000","accent":"#000000","text":"#000000"}}
 {"type":"set_css","css":""}  (replaces the custom CSS; no url() or @import)
-Each new category has 6 clues worth 100,200,400,600,800,1000, getting harder. Only use facts you are sure are true, with one unambiguous answer. Keep text readable against its background.`;
+Unless asked otherwise, each new category has 6 clues worth 100,200,400,600,800,1000, getting harder. Keep the clue count of existing categories. Only use facts you are sure are true, with one unambiguous answer. Keep text readable against its background.`;
 
 async function gemini(path,body){
   const key=$("key").value.trim();

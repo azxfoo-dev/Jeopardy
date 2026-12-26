@@ -35,7 +35,7 @@ Refreshing replaces any questions you edited in that category, so download a bac
 
 ## Edit questions
 
-**Edit questions** lets you add or delete games and categories, and change points, questions and answers. Changes are saved in your browser only; they do not update this repository.
+**Edit questions** lets you add or delete games and categories, and change points, questions and answers. Each category can have 1–10 questions: use **Remove** or **+ Add question**, or cap a whole game at 5 with one button (it drops the extra highest-value questions). Changes are saved in your browser only; they do not update this repository.
 
 - **Download backup** saves your questions as a JSON file.
 - **Load backup** restores them.
