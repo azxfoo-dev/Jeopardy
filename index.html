@@ -238,7 +238,8 @@ cat("Christmas Food",[["Which spiced biscuit is often shaped like a little perso
 cat("Animals",[["What is the largest animal alive today?", "The blue whale"], ["What is the tallest living animal?", "The giraffe"], ["How many hearts does an octopus have?", "Three"], ["What is a group of flamingos called?", "A flamboyance"], ["Which marsupial has fingerprints remarkably like human ones?", "The koala"], ["Which animal is famous for cube-shaped droppings?", "The wombat"]]),
 cat("Food Fun",[["What is the main ingredient of guacamole?", "Avocado"], ["Which country is sushi most associated with?", "Japan"], ["Which nut is used to make marzipan?", "Almond"], ["Botanically, which is a true berry: a banana or a strawberry?", "A banana"], ["Which spice comes from a type of crocus flower?", "Saffron"], ["Which Italian dessert's name means roughly 'pick me up'?", "Tiramisu"]]),
 cat("Everyday Stuff",[["How many colours are traditionally listed in a rainbow?", "Seven"], ["What colour do you get by mixing blue and yellow paint?", "Green"], ["How many cards are in a standard deck without jokers?", "52"], ["How many squares are on a chessboard's 8 by 8 grid?", "64"], ["What is the plastic tip of a shoelace called?", "An aglet"], ["What is the dot over a lowercase i called?", "A tittle"]]),
-cat("Around the World",[["Which country is famous for wild kangaroos?", "Australia"], ["In which city is the Eiffel Tower?", "Paris"], ["Which country gave the Statue of Liberty to the United States?", "France"], ["Which country has a national flag that is not a rectangle or square?", "Nepal"], ["Which country's national animal is the unicorn?", "Scotland"], ["In which island group is the famously short Westray to Papa Westray flight?", "Orkney"]])]}]};
+cat("Around the World",[["Which country is famous for wild kangaroos?", "Australia"], ["In which city is the Eiffel Tower?", "Paris"], ["Which country gave the Statue of Liberty to the United States?", "France"], ["Which country has a national flag that is not a rectangle or square?", "Nepal"], ["Which country's national animal is the unicorn?", "Scotland"], ["In which island group is the famously short Westray to Papa Westray flight?", "Orkney"]])]},
+{"name": "Christmas with the Foos", "fixed": true, "categories": [{"name": "Santa’s Secrets (Christmas Trivia)", "clues": [{"value": 2, "q": "What colour is Rudolph’s famous nose?", "a": "Red"}, {"value": 4, "q": "Which country is credited with starting the tradition of decorating Christmas trees?", "a": "Germany"}, {"value": 6, "q": "In the song “The Twelve Days of Christmas”, what did “my true love” give to “me” on the 10th day?", "a": "Ten Lords-a-Leaping"}, {"value": 8, "q": "What food is generally laid out for Santa’s Reindeer?", "a": "Carrots"}, {"value": 10, "q": "Which company was the first to use Santa in a Christmas Commercial?", "a": "Coca-Cola"}]}, {"name": "Brainy Bells (General Trivia)", "clues": [{"value": 2, "q": "What’s the name of the Cowboy in Toy Story?", "a": "Woody"}, {"value": 4, "q": "Which city is home to the Colosseum?", "a": "Rome"}, {"value": 6, "q": "Which country gifted the Statue of Liberty to the United States?", "a": "France"}, {"value": 8, "q": "What is the collective noun for crows?", "a": "Murder"}, {"value": 10, "q": "What is the only continent that lies in all four hemispheres?", "a": "Africa"}]}, {"name": "Ho-Ho-Ho-Hollywood! (Christmas Films)", "clues": [{"value": 2, "q": "In “Home Alone”, what is the first name of the boy accidentally left behind?", "a": "Kevin"}, {"value": 4, "q": "In “Elf”, what is the name of Will Ferrell’s character?", "a": "Buddy"}, {"value": 6, "q": "In “The Polar Express”, what is the first gift of Christmas given by Santa?", "a": "A silver bell from Santa’s sleigh."}, {"value": 8, "q": "In “Love Actually”, which actor plays the British Prime Minister?", "a": "Hugh Grant", "special": "chance"}, {"value": 10, "q": "In “How the Grinch Stole Christmas”, what is the name of the Grinch’s dog?", "a": "Max"}]}, {"name": "Deck the Halls with Hits! (Name That Tune)", "clues": [{"value": 2, "q": "🎵 Host plays a clip: name the song.", "a": "Jingle Bell Rock"}, {"value": 4, "q": "🎵 Host plays a clip and pauses it: finish the lyric.", "a": "The next line of “Last Christmas” (host checks against the song)"}, {"value": 6, "q": "Who wrote “All I Want for Christmas Is You”?", "a": "Mariah Carey and Walter Afanasieff"}, {"value": 8, "q": "What decade was “Rockin’ Around the Christmas Tree” released?", "a": "The 1950s (1958)"}, {"value": 10, "q": "🎵 Host plays a clip of “Do They Know It’s Christmas”: whose voice is this?", "a": "Depends on the clip. The 1984 original opens with Paul Young."}]}, {"name": "The Foo Family Files", "clues": [{"value": 2, "q": "What was the first job Jack ever had?", "a": "Guitar teacher", "special": "chance"}, {"value": 4, "q": "What is the name of the dog we often babysit from our neighbour?", "a": "Tilly", "special": "wager"}, {"value": 6, "q": "Which family member has lived in the most countries?", "a": "Gerald"}, {"value": 8, "q": "What is the name of Alex’s favourite restaurant?", "a": "McDonald’s"}, {"value": 10, "q": "What could Yin “eat for the rest of [her] life”?", "a": "Chicken rice"}]}]}]};
 
 // Second set of questions for each built-in category, used by Refresh
 const RESERVE={
@@ -282,9 +283,9 @@ const str=(v,n=500)=>String(v??"").slice(0,n);
 // Validate anything from storage, a backup file or the AI
 function cleanCat(c){
   if(!c||!Array.isArray(c.clues))throw Error("A category is missing its questions.");
-  return{name:str(c.name,60)||"Category",clues:c.clues.slice(0,10).map((x,i)=>({value:Math.abs(Math.round(+x.value))||VALUES[i]||100,q:str(x.q),a:str(x.a)})).sort((a,b)=>a.value-b.value)};
+  return{name:str(c.name,60)||"Category",clues:c.clues.slice(0,10).map((x,i)=>({value:Math.abs(Math.round(+x.value))||VALUES[i]||100,q:str(x.q),a:str(x.a),...(["chance","wager"].includes(x.special)&&{special:x.special})})).sort((a,b)=>a.value-b.value)};
 }
-const cleanPack=p=>({name:str(p&&p.name,60)||"Game",categories:(Array.isArray(p&&p.categories)?p.categories:[]).slice(0,10).map(cleanCat)});
+const cleanPack=p=>({name:str(p&&p.name,60)||"Game",...(p&&p.fixed&&{fixed:true}),categories:(Array.isArray(p&&p.categories)?p.categories:[]).slice(0,10).map(cleanCat)});
 function cleanData(d){
   if(!d||!Array.isArray(d.packs)||!d.packs.length)throw Error("No games found.");
   const theme={...DEFAULTS.theme};
@@ -296,7 +297,7 @@ function cleanData(d){
 let data;
 try{data=cleanData(JSON.parse(store.get("triviaData")))}catch{data=clone(DEFAULTS)}
 // Give saved games any built-in board added since (once each, so deleting one sticks)
-for(const [name,flag] of [["Music: Rock & Pop","triviaMusicAdded"],["Christmas","triviaChristmasAdded"],["General Fun Facts","triviaFunAdded"]]){
+for(const [name,flag] of [["Music: Rock & Pop","triviaMusicAdded"],["Christmas","triviaChristmasAdded"],["General Fun Facts","triviaFunAdded"],["Christmas with the Foos","triviaFoosAdded"]]){
   if(store.get(flag))continue;
   if(!data.packs.some(p=>p.name===name)){data.packs.push(clone(DEFAULTS.packs.find(p=>p.name===name)));if(store.get("triviaData"))store.set("triviaData",JSON.stringify(data))}
   store.set(flag,"1");
@@ -309,6 +310,7 @@ const fillSelect=(sel,names,i)=>{sel.replaceChildren(...names.map((n,j)=>new Opt
 
 function render(){
   pack=Math.min(pack,data.packs.length-1);
+  $("refreshAll").hidden=!!data.packs[pack].fixed;
   $("title").textContent=document.title=data.title;
   const look=LOOKS.find(l=>l.match.test(data.packs[pack].name));
   document.body.dataset.look=look?look.id:"";
@@ -320,7 +322,7 @@ function render(){
   fillSelect($("packSel"),data.packs.map(p=>p.name),pack);
   $("board").replaceChildren(...data.packs[pack].categories.map((c,ci)=>el("div",{className:"col"},
     el("div",{className:"cat"},el("span",{textContent:c.name}),
-      el("button",{className:"refresh",textContent:"↻ Refresh",ariaLabel:"Refresh "+c.name,disabled:busy,onclick:()=>refresh([ci])})),
+      data.packs[pack].fixed?"":el("button",{className:"refresh",textContent:"↻ Refresh",ariaLabel:"Refresh "+c.name,disabled:busy,onclick:()=>refresh([ci])})),
     ...c.clues.map((q,qi)=>{
       const done=used.has(ci+"-"+qi);
       return el("button",{className:"tile"+(done?" used":""),textContent:q.value,disabled:done,onclick:()=>openClue(ci,qi)});
@@ -394,28 +396,45 @@ function newGame(){
 
 function openClue(ci,qi){
   const c=data.packs[pack].categories[ci],q=c.clues[qi];
-  current={key:ci+"-"+qi,value:q.value,marks:players.map(()=>0)};
-  $("qHead").textContent=c.name+" for "+q.value;
+  // Christmas Chance doubles the points; Christmas Wager lets each player choose a stake
+  const points=q.special==="chance"?q.value*2:q.value;
+  current={key:ci+"-"+qi,stake:players.map(()=>points),marks:players.map(()=>0)};
+  $("qHead").textContent=c.name+" for "+q.value+(q.special==="chance"?" · 🎄 CHRISTMAS CHANCE: double points!":q.special==="wager"?" · 🎁 CHRISTMAS WAGER":"");
   $("qText").textContent=q.q;$("aText").textContent=q.a;$("aText").hidden=true;
-  renderJudges();$("qDlg").showModal();
+  if(q.special==="wager")askWagers(Math.max(...c.clues.map(x=>x.value)));else showClue();
+  $("qDlg").showModal();
+}
+function showClue(){
+  $("qText").hidden=$("reveal").hidden=$("finish").hidden=false;renderJudges();
+}
+function askWagers(top){
+  $("qText").hidden=$("reveal").hidden=$("finish").hidden=true;
+  const max=players.map(p=>Math.max(p.score,top));
+  const inputs=players.map((p,i)=>el("input",{type:"number",min:0,max:max[i],value:0,ariaLabel:p.name+" wager",style:"width:90px"}));
+  $("judges").replaceChildren(
+    el("p",{textContent:"Place your wagers before the question appears."}),
+    ...players.map((p,i)=>el("div",{className:"row"},el("span",{textContent:p.name+" (up to "+max[i]+")",style:"flex:1"}),inputs[i])),
+    el("div",{className:"row"},el("button",{className:"primary",textContent:"Lock in wagers",onclick:()=>{
+      current.stake=inputs.map((x,i)=>Math.min(max[i],Math.max(0,Math.round(+x.value)||0)));showClue();
+    }})));
 }
 function mark(i,v){
   // Clicking the same button again removes the mark
   const next=current.marks[i]===v?0:v;
-  players[i].score+=(next-current.marks[i])*current.value;
+  players[i].score+=(next-current.marks[i])*current.stake[i];
   current.marks[i]=next;renderJudges();renderScores();
 }
 function renderJudges(){
   $("judges").replaceChildren(...players.map((p,i)=>{
     const b=(v,label)=>el("button",{textContent:label,className:current.marks[i]===v?"primary":"",onclick:()=>mark(i,v)});
-    return el("div",{className:"row"},el("span",{textContent:p.name+" ("+p.score+")",style:"flex:1"}),b(1,"✓ +"+current.value),b(-1,"✗ −"+current.value));
+    return el("div",{className:"row"},el("span",{textContent:p.name+" ("+p.score+")",style:"flex:1"}),b(1,"✓ +"+current.stake[i]),b(-1,"✗ −"+current.stake[i]));
   }));
 }
 $("reveal").onclick=()=>$("aText").hidden=false;
 $("finish").onclick=()=>{used.add(current.key);$("qDlg").close();render()};
 // Leaving without closing the tile undoes its points
 $("qDlg").addEventListener("close",()=>{
-  if(current&&!used.has(current.key)){current.marks.forEach((m,i)=>players[i].score-=m*current.value);renderScores()}
+  if(current&&!used.has(current.key)){current.marks.forEach((m,i)=>players[i].score-=m*current.stake[i]);renderScores()}
 });
 $("cancel").onclick=()=>$("qDlg").close();
 

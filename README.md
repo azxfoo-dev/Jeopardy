@@ -24,6 +24,15 @@ To put it online with GitHub Pages: **Settings → Pages → Build and deploymen
 
 **New game** resets the scores. Scores are not saved if you reload the page.
 
+## Special tiles
+
+The **Christmas with the Foos** game has two kinds of surprise tile:
+
+- **Christmas Chance:** double points, won or lost.
+- **Christmas Wager:** each player bets before seeing the question, up to their score or the category's top value, whichever is higher.
+
+Its Name That Tune clips are not included, so the host plays them. It has no Refresh button, to protect the hand-written questions.
+
 ## Themes
 
 Each game has its own colours and background. A new game gets one if its name matches (for example "Space" or "Rock"). Colours set through Gemini replace them in every game until you choose **Restore defaults**. To change a theme in code, search for `LOOKS`.
